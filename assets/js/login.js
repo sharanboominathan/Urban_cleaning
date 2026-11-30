@@ -33,7 +33,7 @@
   function go(r, id) {
     Store.login(r, id);
     UI.toast('Signed in successfully');
-    const dest = next && next.indexOf('//') < 0 && !next.startsWith('/') ? (r === 'employee' ? 'employee/' : '') + next.replace(/^.*\//, '') : Auth.homeFor(r);
+    const dest = next && r === (params.get('role') || 'customer') && next.indexOf('//') < 0 && !next.startsWith('/') ? (r === 'employee' ? 'employee/' : '') + next.replace(/^.*\//, '') : Auth.homeFor(r);
     setTimeout(() => location.href = dest, 350);
   }
 
