@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Bookings – SparkBath</title>
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/dashboard.css">
+<link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body data-root="">
+<main class="section" style="padding-top:32px;min-height:70vh">
+  <div class="container" style="max-width:980px">
+    <div class="row between" style="margin-bottom:22px">
+      <div><h1 style="font-size:clamp(1.6rem,3.4vw,2.2rem);margin-bottom:2px" id="hello">My bookings</h1><p class="muted" style="margin:0" id="subline"></p></div>
+      <div class="row"><span id="bellHost"></span><a class="btn btn-primary" href="booking.html"><i data-lucide="plus"></i> New booking</a><button class="btn btn-outline" id="logoutBtn"><i data-lucide="log-out"></i> Log out</button></div>
+    </div>
+    <div class="stat-grid" id="cStats" style="margin-bottom:22px"></div>
+    <div id="actionBanner"></div>
+    <div class="row between" style="margin:8px 0 16px"><div class="tabs" id="cTabs"></div></div>
+    <div id="cList"></div>
+  </div>
+</main>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="assets/js/storage.js"></script>
+<script src="assets/js/pricing.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/customer.js"></script>
+</body>
+</html>

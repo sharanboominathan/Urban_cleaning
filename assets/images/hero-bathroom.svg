@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 650" role="img" aria-label="Spotless modern bathroom illustration">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f9f6"/><stop offset="1" stop-color="#c9efe9"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8f9"/><stop offset="1" stop-color="#dfe9ec"/></linearGradient>
+    <linearGradient id="tub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3edf0"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3d6"/><stop offset="1" stop-color="#2cc2b0"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#a9e8df" stop-opacity=".25"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9b48a"/><stop offset="1" stop-color="#c39b6e"/></linearGradient>
+    <pattern id="tiles" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="none"/><path d="M0 0H64M0 0V64" stroke="#ffffff" stroke-opacity=".7" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="640" height="650" fill="url(#wall)"/>
+  <rect width="640" height="470" fill="url(#tiles)"/>
+  <rect y="470" width="640" height="180" fill="url(#floor)"/>
+  <path d="M0 470H640" stroke="#b9dcd6" stroke-width="3"/>
+  <!-- window -->
+  <g transform="translate(60 70)"><rect width="150" height="190" rx="16" fill="#f7fffd" stroke="#fff" stroke-width="8"/><rect x="12" y="12" width="126" height="166" rx="8" fill="#cdeef9"/><path d="M75 12V178M12 95H138" stroke="#fff" stroke-width="6"/><circle cx="105" cy="52" r="22" fill="#fff6c9" opacity=".9"/></g>
+  <!-- mirror -->
+  <g transform="translate(400 70)"><rect width="170" height="210" rx="85" fill="#fff" opacity=".9"/><rect x="10" y="10" width="150" height="190" rx="75" fill="url(#glass)" stroke="#9fdcd2" stroke-width="3"/><path d="M45 150L120 55" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/><path d="M70 170L130 100" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></g>
+  <!-- vanity -->
+  <g transform="translate(380 300)"><rect x="0" y="86" width="210" height="130" rx="10" fill="url(#wood)"/><path d="M105 90V214" stroke="#b78a5c" stroke-width="3"/><circle cx="96" cy="150" r="4" fill="#8a6540"/><circle cx="114" cy="150" r="4" fill="#8a6540"/>
+    <rect x="-10" y="70" width="230" height="22" rx="11" fill="#fff"/><ellipse cx="105" cy="68" rx="62" ry="14" fill="#eaf3f5"/><path d="M105 20v34" stroke="#9aa9b6" stroke-width="7" stroke-linecap="round"/><path d="M105 20h-24" stroke="#9aa9b6" stroke-width="7" stroke-linecap="round"/>
+    <g fill="#fff" opacity=".9"><circle cx="170" cy="50" r="9"/><circle cx="188" cy="38" r="5"/></g></g>
+  <!-- bathtub -->
+  <g transform="translate(40 330)"><path d="M0 40h300v70c0 40-30 70-70 70H70C30 180 0 150 0 110z" fill="url(#tub)" stroke="#d6e4e8" stroke-width="3"/><rect x="0" y="22" width="300" height="26" rx="13" fill="#fff" stroke="#d6e4e8" stroke-width="3"/><path d="M14 56h272v26c-40 18-232 18-272 0z" fill="url(#water)" opacity=".85"/><g fill="#fff"><circle cx="70" cy="58" r="12"/><circle cx="92" cy="52" r="8"/><circle cx="125" cy="60" r="14"/><circle cx="150" cy="54" r="7"/><circle cx="210" cy="58" r="11"/></g>
+    <rect x="40" y="176" width="22" height="24" rx="4" fill="#cfdde2"/><rect x="238" y="176" width="22" height="24" rx="4" fill="#cfdde2"/></g>
+  <!-- shower head -->
+  <g transform="translate(250 90)"><path d="M0 240V30h60" stroke="#a9b8c4" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 36l50 18-8 14z" fill="#c4d1da"/><g stroke="#7fe3d6" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M70 80v30M82 82v34M94 76v28M58 78v26"/></g></g>
+  <!-- plant -->
+  <g transform="translate(20 400)"><path d="M32 70c-30-30-24-70-6-90 6 36 12 50 6 90z" fill="#2fb36d"/><path d="M34 70c24-24 30-60 18-84-14 30-16 52-18 84z" fill="#4cc98a"/><path d="M30 70c-8-34-34-48-48-48 8 28 20 40 48 48z" fill="#27a05e"/><path d="M14 70h42l-6 46H20z" fill="#f2f6f7" stroke="#d6e4e8" stroke-width="3"/></g>
+  <!-- towel -->
+  <g transform="translate(340 255)"><rect x="-6" y="0" width="12" height="150" rx="6" fill="#a9b8c4" opacity="0"/></g>
+  <g fill="#fff" opacity=".95"><path d="M230 120l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/><path d="M360 40l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/><path d="M600 300l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M150 300l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
+</svg>

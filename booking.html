@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Bathroom Cleaning – SparkBath</title>
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/dashboard.css">
+<link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body data-root="">
+<main class="section" style="padding-top:36px">
+  <div class="container">
+    <div id="bookingWrap">
+      <div style="margin-bottom:22px"><h1 style="font-size:clamp(1.7rem,3.5vw,2.4rem);margin-bottom:4px">Book bathroom cleaning</h1><p class="muted">Takes about two minutes. No payment now – admin verifies and assigns your cleaner.</p></div>
+      <div class="wizard">
+        <div class="card card-pad">
+          <div class="stepper" id="stepper"></div>
+
+          <!-- Step 1 -->
+          <section class="wiz-panel" data-step="1">
+            <h2 style="font-size:1.4rem">Select a service</h2>
+            <div class="opt-grid" id="svcOpts"></div>
+            <div style="margin-top:18px"><label class="opt" style="display:block"><input type="checkbox" id="monthlyChk"><div class="box"><div class="oi g-amber"><i data-lucide="repeat"></i></div><div><b>Make it a Monthly Plan</b><small id="monthlyTxt">4 visits a month with the same cleaner.</small></div></div></label></div>
+          </section>
+
+          <!-- Step 2 -->
+          <section class="wiz-panel" data-step="2">
+            <h2 style="font-size:1.4rem">Apartment details</h2>
+            <form id="detailsForm" novalidate>
+              <div class="form-grid">
+                <div class="field"><label>Full name <span class="req">*</span></label><input class="input" name="name" autocomplete="name"><span class="err"></span></div>
+                <div class="field"><label>Mobile number <span class="req">*</span></label><div class="input-group"><span class="pre">+91</span><input class="input" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel-national"></div><span class="err"></span></div>
+                <div class="field full"><label>Email <span class="muted">(optional)</span></label><input class="input" type="email" name="email" autocomplete="email"><span class="err"></span></div>
+                <div class="field"><label>Apartment / Society name <span class="req">*</span></label><input class="input" name="society" list="socList" placeholder="Start typing…"><datalist id="socList"></datalist><span class="err"></span></div>
+                <div class="field"><label>Block / Tower <span class="req">*</span></label><input class="input" name="block" list="blockList"><datalist id="blockList"></datalist><span class="err"></span></div>
+                <div class="field full"><label>Apartment address <span class="req">*</span></label><input class="input" name="address" placeholder="Street, area, city"><span class="err"></span></div>
+                <div class="field"><label>Floor <span class="req">*</span></label><input class="input" name="floor" inputmode="numeric"><span class="err"></span></div>
+                <div class="field"><label>Door / Flat number <span class="req">*</span></label><input class="input" name="door"><span class="err"></span></div>
+                <div class="field full"><label>Number of bathrooms <span class="req">*</span></label><div class="seg" id="bathSeg"></div></div>
+                <div class="field full"><label>Bathroom condition</label><div class="seg" id="condSeg">
+                  <label><input type="radio" name="condition" value="normal" checked><span>Normal</span></label>
+                  <label><input type="radio" name="condition" value="moderate"><span>Moderate</span></label>
+                  <label><input type="radio" name="condition" value="heavy"><span>Heavy stains</span></label></div></div>
+                <div class="field full"><label>Special instructions</label><textarea class="textarea" name="instructions" placeholder="Gate pass, pets, parking, preferred entry…"></textarea></div>
+              </div>
+            </form>
+            <div id="socNote"></div>
+          </section>
+
+          <!-- Step 3 -->
+          <section class="wiz-panel" data-step="3">
+            <h2 style="font-size:1.4rem">Pick date &amp; time</h2>
+            <div class="field"><label>Select date</label><div class="date-strip" id="dateStrip"></div>
+              <div class="row"><span class="text-sm muted">Or pick any date:</span><input type="date" class="input" id="datePick" style="width:auto"></div><span class="err" id="dateErr" style="display:none"></span></div>
+            <div id="slotsWrap"></div>
+          </section>
+
+          <!-- Step 4 -->
+          <section class="wiz-panel" data-step="4">
+            <h2 style="font-size:1.4rem">Review &amp; price summary</h2>
+            <div class="detail-list" id="reviewList"></div>
+            <div class="note info"><i data-lucide="info"></i><div>You pay after the service. Your booking will be <b>Pending Admin Approval</b>; no employee is assigned until the admin approves it.</div></div>
+            <label class="row" style="margin-top:16px;align-items:flex-start;flex-wrap:nowrap;font-size:.88rem"><input type="checkbox" id="agree" style="margin-top:4px"> <span>I confirm the details are correct and agree to the cancellation terms (free cancellation before admin approval).</span></label>
+          </section>
+
+          <div class="wiz-nav"><button class="btn btn-outline" id="backBtn"><i data-lucide="arrow-left"></i> Back</button><button class="btn btn-primary" id="nextBtn">Continue <i data-lucide="arrow-right"></i></button></div>
+        </div>
+
+        <aside class="card summary" id="summary"></aside>
+      </div>
+    </div>
+
+    <!-- Step 5 / success -->
+    <div id="successWrap" class="hidden"></div>
+  </div>
+</main>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="assets/js/storage.js"></script>
+<script src="assets/js/pricing.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/booking.js"></script>
+</body>
+</html>

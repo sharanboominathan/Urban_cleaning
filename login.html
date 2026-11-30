@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Login – SparkBath</title>
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/dashboard.css">
+<link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body data-root="">
+<main class="login-wrap">
+  <div class="login-box">
+    <div style="text-align:center">
+      <span class="eyebrow">Demo access</span>
+      <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Choose a role to explore SparkBath</h1>
+      <p class="muted">All three roles share the same browser LocalStorage, so you can test the whole booking-to-review workflow.</p>
+      <div class="note" style="max-width:640px;margin:0 auto;text-align:left"><i data-lucide="alert-triangle"></i><div><b>Demo authentication only.</b> Passwords are stored in plain text in your browser and provide no real security. Production needs a real backend.</div></div>
+    </div>
+    <div class="role-grid" id="roles"></div>
+    <form class="card card-pad" id="loginForm" style="max-width:520px;margin:0 auto" novalidate>
+      <h3 id="formTitle">Sign in</h3>
+      <div class="field"><label>Email</label><input class="input" name="email" type="email" autocomplete="username"><span class="err"></span></div>
+      <div class="field"><label>Password</label><div class="pw-wrap"><input class="input" name="password" type="password" autocomplete="current-password" style="padding-right:48px"><button type="button" class="pw-eye" id="pwEye" aria-label="Show password" aria-pressed="false"><i data-lucide="eye"></i></button></div><span class="err"></span></div>
+      <button class="btn btn-primary btn-block" type="submit"><i data-lucide="log-in"></i> Sign in</button>
+      <p class="text-xs muted" style="margin:14px 0 0;text-align:center"><a href="index.html" style="color:var(--teal-700);font-weight:600">← Back to website</a></p>
+    </form>
+  </div>
+</main>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="assets/js/storage.js"></script>
+<script src="assets/js/pricing.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/login.js"></script>
+</body>
+</html>
