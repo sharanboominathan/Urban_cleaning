@@ -119,10 +119,10 @@
   const Auth = {
     require(role) {
       const s = Store.session(); const u = Store.currentUser();
-      if (!s || s.role !== role || !u) { location.replace(ROOT + 'login.html?role=' + role + '&next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search)); return false; }
+      if (!s || s.role !== role || !u) { location.replace(ROOT + (role === 'admin' ? 'admin/login.html?x=1' : 'login.html?role=' + role) + '&next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search)); return false; }
       return true;
     },
-    logout() { Store.logout(); location.href = ROOT + 'login.html'; },
+    logout() { const a = (Store.session() || {}).role === 'admin'; Store.logout(); location.href = ROOT + (a ? 'admin/login.html' : 'login.html'); },
     homeFor
   };
 
@@ -154,7 +154,7 @@
     const u = Store.currentUser();
     const link = (href, label, key) => `<a class="nl ${active === key ? 'active' : ''}" href="${href}">${label}</a>`;
     const hdr = document.createElement('header'); hdr.className = 'site-header';
-    hdr.innerHTML = `<div class="demo-banner" style="font-size:.74rem;padding:5px 10px">Prototype · demo data stored in your browser · prices are demo pricing</div><div class="container inner">${logoHTML(ROOT + 'index.html')}
+    hdr.innerHTML = `<div class="demo-banner" style="font-size:.74rem;padding:5px 10px">Prototype · demo pricing</div><div class="container inner">${logoHTML(ROOT + 'index.html')}
       <nav class="nav" id="nav" aria-label="Main">${link(ROOT + 'index.html', 'Home', 'home')}${link(ROOT + 'services.html', 'Services', 'services')}${link(ROOT + 'index.html#partner', 'For Apartments', 'partner')}${link(ROOT + 'index.html#reviews', 'Reviews', 'reviews')}${link(ROOT + 'index.html#faq', 'FAQ', 'faq')}</nav>
       <div class="nav-cta">${u ? `<a class="btn btn-ghost btn-sm hide-m" href="${homeFor(u.role)}">${ic('layout-dashboard')} ${u.role === 'customer' ? 'My Bookings' : 'Dashboard'}</a>` : `<a class="btn btn-ghost btn-sm hide-m" href="${ROOT}login.html">${ic('log-in')} Login</a>`}
       <a class="btn btn-primary btn-sm" href="${ROOT}booking.html">Book Now</a><button class="icon-btn menu-toggle" aria-label="Menu" id="mt">${ic('menu')}</button></div></div>`;
@@ -167,7 +167,7 @@
       <div>${logoHTML(ROOT + 'index.html')}<p style="margin-top:14px;max-width:320px">Professional bathroom cleaning for apartment communities. Verified experts, transparent pricing, photo-proof results.</p>
         <div class="socials"><a href="#" aria-label="Instagram">${ic('instagram')}</a><a href="#" aria-label="Facebook">${ic('facebook')}</a><a href="#" aria-label="Twitter">${ic('twitter')}</a><a href="#" aria-label="LinkedIn">${ic('linkedin')}</a><a href="#" aria-label="YouTube">${ic('youtube')}</a></div></div>
       <div><h4>Company</h4><a href="${ROOT}services.html">Services</a><a href="${ROOT}index.html#partner">Apartment partnerships</a><a href="${ROOT}index.html#reviews">Reviews</a><a href="${ROOT}index.html#faq">FAQ</a></div>
-      <div><h4>Account</h4><a href="${ROOT}login.html?role=customer&mode=register">Customer sign up</a><a href="${ROOT}login.html?role=customer">Customer login</a><a href="${ROOT}login.html?role=employee">Employee login</a><a href="${ROOT}login.html?role=admin">Admin login</a></div>
+      <div><h4>Account</h4><a href="${ROOT}login.html?role=customer&mode=register">Customer sign up</a><a href="${ROOT}login.html?role=customer">Customer login</a><a href="${ROOT}login.html?role=employee">Employee login</a></div>
       <div><h4>Contact</h4><div class="contact-line">${ic('phone')} +91 98400 00000</div><div class="contact-line">${ic('mail')} hello@sparkbath.demo</div><div class="contact-line">${ic('map-pin')} Chennai, Tamil Nadu</div><div class="contact-line">${ic('clock')} Mon–Sun, 8 AM – 8 PM</div></div>
     </div><div class="footer-bottom"><span>© ${new Date().getFullYear()} SparkBath (temporary brand name). Demo prototype – not a real service.</span><span>Prices shown are demo pricing.</span></div></div>`;
     document.body.appendChild(f);

@@ -3,7 +3,7 @@
   const { $, $$, icons, ic } = UI;
   const params = new URLSearchParams(location.search);
   const next = params.get('next');
-  let role = ['customer', 'admin', 'employee'].includes(params.get('role')) ? params.get('role') : 'customer';
+  let role = ['customer', 'employee'].includes(params.get('role')) ? params.get('role') : 'customer';
   const login = $('#loginForm'), reg = $('#regForm');
 
   function mode(showReg) {
@@ -12,7 +12,7 @@
     login.classList.toggle('hidden', showReg && isCust);
     $('#toReg').classList.toggle('hidden', !isCust);
     $('#empHint').classList.toggle('hidden', role !== 'employee');
-    $('#idLabel').textContent = role === 'admin' ? 'Username' : role === 'employee' ? 'Email or mobile number' : 'Email or mobile number';
+    $('#idLabel').textContent = 'Email or mobile number';
     const creating = showReg && isCust;
     $('#title').textContent = creating ? 'Create your account' : 'Welcome back';
     $('#sub').textContent = creating ? 'Register to book bathroom cleaning for your apartment.' : `Sign in as ${role}.`;
@@ -33,7 +33,7 @@
   function go(r, id) {
     Store.login(r, id);
     UI.toast('Signed in successfully');
-    const dest = next && next.indexOf('//') < 0 && !next.startsWith('/') ? (r === 'admin' ? 'admin/' : r === 'employee' ? 'employee/' : '') + next.replace(/^.*\//, '') : Auth.homeFor(r);
+    const dest = next && next.indexOf('//') < 0 && !next.startsWith('/') ? (r === 'employee' ? 'employee/' : '') + next.replace(/^.*\//, '') : Auth.homeFor(r);
     setTimeout(() => location.href = dest, 350);
   }
 

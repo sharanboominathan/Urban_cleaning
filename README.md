@@ -19,7 +19,7 @@ Icons and fonts load from CDNs (unpkg, Google Fonts), so an internet connection 
 
 | Role | How to get in |
 |---|---|
-| Admin | Single account: username `Varun`, password `demo@123` (edit in `assets/js/storage.js` → `authenticate`) |
+| Admin | Private page `/admin/login.html` (not linked anywhere). Username `Varun`, password `demo@123` (edit in `assets/js/storage.js` → `authenticate`) |
 | Customer | Self-register on `login.html` (name, mobile, email, password), then sign in with email or mobile. Booking requires login. |
 | Employee | Created by admin in Admin → Employees (email + password). No self-registration. |
 

@@ -370,7 +370,7 @@
     $('#ex').onclick = () => download('sparkbath-backup.json', JSON.stringify(db(), null, 1), 'application/json');
     $('#im').onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t); if (!d.bookings || !d.pricing) throw 0; Object.keys(db()).forEach(k => delete db()[k]); Object.assign(db(), d); Store.save(); UI.toast('Backup imported.'); setTimeout(() => location.reload(), 600); } catch (x) { UI.toast('Invalid backup file.', 'error'); } }); };
     $('#cn').onclick = () => { db().notifications = []; Store.save(); UI.toast('Notifications cleared.'); };
-    $('#rs').onclick = async () => { if (await UI.confirm('This erases all bookings, reviews and settings and restores the sample data. Continue?', { title: 'Reset demo data', ok: 'Reset everything', cls: 'btn-danger' })) { Store.reset(); location.href = '../login.html'; } };
+    $('#rs').onclick = async () => { if (await UI.confirm('This erases all bookings, reviews and settings and restores the sample data. Continue?', { title: 'Reset demo data', ok: 'Reset everything', cls: 'btn-danger' })) { Store.reset(); location.href = 'login.html'; } };
     icons();
   };
 
