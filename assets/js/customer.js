@@ -36,7 +36,7 @@
 
     const list = tab === 'upcoming' ? up : hist;
     $('#cList').innerHTML = list.length ? `<div class="grid">${list.map(card).join('')}</div>` : UI.empty(tab === 'upcoming' ? 'calendar-plus' : 'history', tab === 'upcoming' ? 'No upcoming bookings' : 'No past bookings yet', tab === 'upcoming' ? 'Book your first bathroom cleaning in two minutes.' : 'Completed and cancelled bookings will show up here.', tab === 'upcoming' ? '<a class="btn btn-primary" href="booking.html">Book now</a>' : '');
-    icons(); bind();
+    icons(); bind(); maybePopup();
   }
 
   function card(b) {
@@ -60,8 +60,7 @@
       html += `<div class="compare"><div><h4>Before</h4><div class="photos">${(b.before || []).map(p => `<div class="ph"><img src="${p}" alt="Before cleaning"></div>`).join('') || '<span class="text-xs muted">No photos</span>'}</div></div>
         <div><h4>After</h4><div class="photos">${(b.after || []).map(p => `<div class="ph"><img src="${p}" alt="After cleaning"></div>`).join('') || '<span class="text-xs muted">No photos</span>'}</div></div></div>`;
       if (b.completionNotes) html += `<div class="note info"><i data-lucide="clipboard-list"></i><div><b>Cleaner's notes:</b> ${esc(b.completionNotes)}</div></div>`;
-      if (!b.customerConfirmedAt) html += `<div class="note ok" style="align-items:center"><i data-lucide="check-circle-2"></i><div style="flex:1">Happy with the result? Confirm the service is complete to leave a review.</div><button class="btn btn-primary btn-sm" data-confirm="${b.id}">Confirm completion</button></div>`;
-      else if (!rv) html += reviewForm(b);
+      if (!rv) html += reviewForm(b);
       else html += `<div class="review-box"><div class="row between"><b>Your review</b>${UI.stars(rv.overall)}</div><p class="text-sm" style="margin:6px 0 8px">${esc(rv.text || '—')}</p><div class="row text-xs muted"><span>Quality ${rv.quality}/5</span><span>Behaviour ${rv.behaviour}/5</span><span>Punctuality ${rv.punctuality}/5</span></div></div>`;
     }
     html += `<details class="text-sm"><summary style="cursor:pointer;color:var(--teal-700);font-weight:600">Status timeline</summary><div class="timeline" style="margin-top:12px">${b.history.map(h => `<div class="tl"><i>${ic('check')}</i><div><b>${esc((Store.STATUS[h.status] || {}).label || h.status)}</b><small>${UI.fmtDT(h.at)} · ${esc(h.by)}${h.note ? ' · ' + esc(h.note) : ''}</small></div></div>`).join('')}</div></details>`;
@@ -91,7 +90,11 @@
       Store.log(b, 'completed', 'Customer', 'Customer confirmed completion'); Store.save();
       UI.toast('Thanks for confirming! Please rate your experience.'); render();
     });
-    $$('form[data-review]').forEach(f => {
+    $$('form[data-review]').forEach(wireReview);
+  }
+
+  function wireReview(f) {
+    {
       const vals = {};
       $$('[data-star]', f).forEach(h => { vals[h.dataset.star] = 0; UI.starInput(h, 0, v => vals[h.dataset.star] = v); });
       f.onsubmit = (e) => {
@@ -105,9 +108,22 @@
         Store.db.reviews.unshift(r); b.reviewId = r.id;
         Store.notify('admin', null, 'Customer review submitted', `${b.customer.name} rated ${b.id}: ${r.overall}★`, b.id, 'star');
         if (b.employeeId) Store.notify('employee', b.employeeId, 'New review received', `${b.customer.name} gave you ${r.overall}★ for ${b.id}.`, b.id, 'star');
-        Store.save(); UI.toast('Thank you! Your review has been submitted.'); render();
+        b.customerConfirmedAt = b.customerConfirmedAt || new Date().toISOString(); Store.log(b, 'completed', 'Customer', 'Customer confirmed completion');
+        Store.save(); $$('.modal-back').forEach(m => m.remove()); UI.toast('Thank you! Your review has been submitted.'); render();
       };
-    });
+    }
+  }
+
+  function maybePopup() {
+    if (document.querySelector('.modal-back')) return;
+    const b = mine().find(x => x.status === 'completed' && !x.reviewId && !sessionStorage.getItem('rate_shown_' + x.id));
+    if (!b) return;
+    try { sessionStorage.setItem('rate_shown_' + b.id, '1'); } catch (e) { /* ignore */ }
+    const emp = b.employeeId && Store.employee(b.employeeId);
+    UI.modal({ title: 'Service completed 🎉', wide: true, html: `<p class="muted" style="margin-top:0">${esc(UI.svcName(b.service))} (${b.id}) is done${emp ? ' by <b>' + esc(emp.name) + '</b>' : ''}. Please check the photos and rate your experience.</p>
+      <div class="compare" style="margin-bottom:14px"><div><h4>Before</h4><div class="photos">${(b.before || []).map(p => `<div class="ph"><img src="${p}" alt="Before"></div>`).join('')}</div></div><div><h4>After</h4><div class="photos">${(b.after || []).map(p => `<div class="ph"><img src="${p}" alt="After"></div>`).join('')}</div></div></div>
+      ${b.completionNotes ? `<div class="note info" style="margin-bottom:14px"><i data-lucide="clipboard-list"></i><div><b>Cleaner's notes:</b> ${esc(b.completionNotes)}</div></div>` : ''}${reviewForm(b)}`,
+      footer: [{ label: 'Maybe later' }], onMount: (el) => wireReview(el.querySelector('form[data-review]')) });
   }
 
   $('#cList').innerHTML = UI.skeleton(2, 220);
