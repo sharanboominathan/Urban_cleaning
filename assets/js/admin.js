@@ -15,10 +15,10 @@
     const pend = db().bookings.filter(b => b.status === 'pending').length;
     $('#app').innerHTML = `<div class="shell"><aside class="sidebar" id="sb">${UI.logoHTML('../index.html')}
       <div class="side-label">Admin</div>${NAV.map(n => `<a class="side-link ${n[0] === page ? 'active' : ''}" href="${n[0]}.html">${ic(n[2])}${n[1]}${n[0] === 'bookings' && pend ? `<span class="cnt">${pend}</span>` : ''}</a>`).join('')}
-      <div class="side-foot"><b style="color:#fff">Demo admin</b><div>admin@sparkbath.demo</div><a href="../index.html" style="display:block;margin-top:8px;color:#5eead4">← View website</a></div></aside>
+      <div class="side-foot"><b style="color:#fff">Varun</b><div>Administrator</div><a href="../index.html" style="display:block;margin-top:8px;color:#5eead4">← View website</a></div></aside>
       <div class="scrim" id="scrim"></div>
       <div class="main"><header class="topbar"><div class="row" style="flex-wrap:nowrap"><button class="icon-btn side-toggle" id="sbT" aria-label="Menu">${ic('menu')}</button><div><h1>${TITLES[page][0]}</h1><div class="sub">${TITLES[page][1]}</div></div></div>
-        <div class="row" style="flex-wrap:nowrap"><span id="bellHost"></span><div class="user-chip"><div class="avatar">AD</div><span>Admin</span></div><button class="icon-btn" id="lo" aria-label="Log out" title="Log out">${ic('log-out')}</button></div></header>
+        <div class="row" style="flex-wrap:nowrap"><span id="bellHost"></span><div class="user-chip"><div class="avatar">VA</div><span>Varun</span></div><button class="icon-btn" id="lo" aria-label="Log out" title="Log out">${ic('log-out')}</button></div></header>
         <div class="content" id="content">${UI.skeleton(3, 110)}</div></div></div>`;
     $('#sbT').onclick = () => { $('#sb').classList.toggle('open'); $('#scrim').classList.toggle('open'); };
     $('#scrim').onclick = () => { $('#sb').classList.remove('open'); $('#scrim').classList.remove('open'); };
@@ -58,8 +58,8 @@
       if (b.status === 'assigned' && b.acceptedAt) return UI.toast('The employee already accepted this job.', 'warn');
       const mins = Store.durationMins(b);
       const rows = db().employees.map(e => {
-        const s = Store.empStats(e.id), conf = Store.conflict(e.id, b.date, b.slot, mins, b.id), off = e.duty !== 'on';
-        const blocked = conf || off; const why = off ? 'Off duty' : conf ? `Busy · ${conf.id} (${slotLabel(conf.slot)})` : 'Available';
+        const s = Store.empStats(e.id), conf = Store.conflict(e.id, b.date, b.slot, mins, b.id), off = e.duty !== 'on' || e.blocked;
+        const blocked = conf || off; const why = e.blocked ? 'Blocked' : off ? 'Off duty' : conf ? `Busy · ${conf.id} (${slotLabel(conf.slot)})` : 'Available';
         return `<div class="emp-card ${blocked ? 'busy' : ''}"><div class="avatar">${UI.initials(e.name)}</div><div style="flex:1;min-width:0"><b>${esc(e.name)}</b>${b.employeeId === e.id ? ' <span class="pill ok">current</span>' : ''}<div class="text-xs muted">${e.phone} · ${e.area}</div><div class="row" style="gap:8px;margin-top:4px">${UI.stars(s.rating || 5, 13)}<span class="text-xs">${s.rating ? s.rating.toFixed(1) : 'New'}</span><span class="pill">${s.completed} jobs</span><span class="pill ${blocked ? 'no' : 'ok'}">${why}</span></div></div>
           <button class="btn btn-primary btn-sm" data-as="${e.id}" ${blocked ? 'disabled' : ''}>Assign</button></div>`;
       }).join('');
@@ -198,10 +198,26 @@
   };
   function shellRefreshBadge() { const c = $('.side-link[href="bookings.html"] .cnt'); const n = db().bookings.filter(b => b.status === 'pending').length; if (c) { c.textContent = n; c.style.display = n ? '' : 'none'; } }
 
+  const ACTIVE_ST = ['pending', 'approved', 'assigned', 'ontheway', 'inprogress'];
+  async function toggleBlock(u, label, redraw) {
+    const to = !u.blocked;
+    if (!await UI.confirm(`${to ? 'Block' : 'Unblock'} <b>${esc(u.name)}</b>? ${to ? `They will not be able to sign in${label === 'employee' ? ' or receive jobs' : ' or book'}.` : 'They will be able to sign in again.'}`, { title: `${to ? 'Block' : 'Unblock'} ${label}`, ok: to ? 'Block' : 'Unblock', cls: to ? 'btn-danger' : 'btn-primary' })) return;
+    u.blocked = to; Store.save(); UI.toast(`${u.name} ${to ? 'blocked' : 'unblocked'}.`, to ? 'warn' : 'success'); redraw();
+  }
   Pages.customers = (el) => {
     const rows = db().customers.map(c => { const bs = db().bookings.filter(b => b.customerId === c.id); const last = bs.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0]; return { c, n: bs.length, spent: revenueOf(bs), last }; });
-    el.innerHTML = `<div class="card panel"><div class="toolbar"><div class="search">${ic('search')}<input class="input" id="q" placeholder="Search customers…"></div><span class="pill">${rows.length} customers</span></div><div class="table-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>Phone</th><th>Email</th><th>Society</th><th>Bookings</th><th>Spent</th><th>Last booking</th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
-    const draw = (q = '') => { const l = rows.filter(r => (r.c.name + r.c.phone + (r.c.email || '')).toLowerCase().includes(q.toLowerCase())); $('#tb').innerHTML = l.map(r => `<tr><td><div class="row" style="flex-wrap:nowrap"><div class="avatar">${UI.initials(r.c.name)}</div><b>${esc(r.c.name)}</b></div></td><td>${esc(r.c.phone)}</td><td>${esc(r.c.email || '—')}</td><td>${r.last ? esc(r.last.society) : '—'}</td><td>${r.n}</td><td>${inr(r.spent)}</td><td>${r.last ? fmtShort(r.last.date) : '—'}</td></tr>`).join('') || emptyRow(7, 'No customers found.'); icons(); };
+    el.innerHTML = `<div class="card panel"><div class="toolbar"><div class="search">${ic('search')}<input class="input" id="q" placeholder="Search customers…"></div><span class="pill">${rows.length} customers</span></div><div class="table-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>Phone</th><th>Email</th><th>Society</th><th>Bookings</th><th>Spent</th><th>Last booking</th><th>Status</th><th>Actions</th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
+    let query = '';
+    const draw = (q = query) => { query = q; const l = rows.filter(r => (r.c.name + r.c.phone + (r.c.email || '')).toLowerCase().includes(q.toLowerCase())); $('#tb').innerHTML = l.map(r => `<tr><td><div class="row" style="flex-wrap:nowrap"><div class="avatar">${UI.initials(r.c.name)}</div><b>${esc(r.c.name)}</b></div></td><td>${esc(r.c.phone)}</td><td>${esc(r.c.email || '—')}</td><td>${r.last ? esc(r.last.society) : '—'}</td><td>${r.n}</td><td>${inr(r.spent)}</td><td>${r.last ? fmtShort(r.last.date) : '—'}</td><td><span class="pill ${r.c.blocked ? 'no' : 'ok'}">${r.c.blocked ? 'Blocked' : 'Active'}</span></td><td><div class="act"><button class="icon-btn ${r.c.blocked ? '' : 'danger'}" data-blk="${r.c.id}" title="${r.c.blocked ? 'Unblock' : 'Block'} customer" aria-label="${r.c.blocked ? 'Unblock' : 'Block'} customer">${ic(r.c.blocked ? 'unlock' : 'ban')}</button><button class="icon-btn danger" data-del="${r.c.id}" title="Delete customer" aria-label="Delete customer">${ic('trash-2')}</button></div></td></tr>`).join('') || emptyRow(9, 'No customers found.'); icons();
+      $$('[data-blk]').forEach(b => b.onclick = () => toggleBlock(Store.customer(b.dataset.blk), 'customer', () => draw()));
+      $$('[data-del]').forEach(b => b.onclick = async () => {
+        const c = Store.customer(b.dataset.del);
+        if (db().bookings.some(x => x.customerId === c.id && ACTIVE_ST.includes(x.status))) return UI.toast('This customer has active bookings. Cancel them first, or block the customer instead.', 'error');
+        if (!await UI.confirm(`Permanently delete <b>${esc(c.name)}</b>? Past bookings stay in records. This cannot be undone.`, { title: 'Delete customer', ok: 'Delete', cls: 'btn-danger' })) return;
+        db().customers = db().customers.filter(x => x.id !== c.id); const i = rows.findIndex(r => r.c.id === c.id); if (i >= 0) rows.splice(i, 1);
+        Store.save(); UI.toast('Customer deleted.'); draw();
+      });
+    };
     $('#q').oninput = e => draw(e.target.value); draw();
   };
 
@@ -209,10 +225,17 @@
     const draw = () => {
       el.innerHTML = `<div class="row between"><span class="muted text-sm">${db().employees.length} cleaning professionals</span><button class="btn btn-primary btn-sm" id="add">${ic('user-plus')} Add employee</button></div>
         <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${db().employees.map(e => { const s = Store.empStats(e.id); const today = db().bookings.filter(b => b.employeeId === e.id && b.date === Store.iso(new Date()) && ['assigned', 'ontheway', 'inprogress'].includes(b.status)).length;
-          return `<div class="card panel"><div class="row" style="flex-wrap:nowrap"><div class="avatar" style="width:52px;height:52px">${UI.initials(e.name)}</div><div style="flex:1"><b style="font-size:1.05rem">${esc(e.name)}</b><div class="text-sm muted">${e.phone}</div><div class="text-xs muted">${esc(e.email)}</div></div><span class="pill ${e.duty === 'on' ? 'ok' : 'no'}">${e.duty === 'on' ? 'On duty' : 'Off duty'}</span></div>
+          return `<div class="card panel"><div class="row" style="flex-wrap:nowrap"><div class="avatar" style="width:52px;height:52px">${UI.initials(e.name)}</div><div style="flex:1"><b style="font-size:1.05rem">${esc(e.name)}</b><div class="text-sm muted">${e.phone}</div><div class="text-xs muted">${esc(e.email)}</div></div><span class="pill ${e.blocked ? 'no' : e.duty === 'on' ? 'ok' : 'warn'}">${e.blocked ? 'Blocked' : e.duty === 'on' ? 'On duty' : 'Off duty'}</span></div>
             <div class="bk-meta" style="margin:14px 0"><div><span>Rating</span><b>${UI.stars(s.rating || 5, 14)} ${s.rating ? s.rating.toFixed(1) : 'New'}</b></div><div><span>Completed</span><b>${s.completed}</b></div><div><span>Today</span><b>${today} jobs</b></div><div><span>Area</span><b>${esc(e.area)}</b></div></div>
-            <div class="row"><button class="btn btn-outline btn-sm" data-duty="${e.id}">${ic('power')} ${e.duty === 'on' ? 'Set off duty' : 'Set on duty'}</button><button class="btn btn-ghost btn-sm" data-edit="${e.id}">${ic('pencil')} Edit</button></div></div>`; }).join('')}</div>`;
+            <div class="row"><button class="btn btn-outline btn-sm" data-duty="${e.id}">${ic('power')} ${e.duty === 'on' ? 'Set off duty' : 'Set on duty'}</button><button class="btn btn-ghost btn-sm" data-edit="${e.id}">${ic('pencil')} Edit</button><button class="btn btn-outline btn-sm" data-blk="${e.id}">${ic(e.blocked ? 'unlock' : 'ban')} ${e.blocked ? 'Unblock' : 'Block'}</button><button class="btn btn-danger btn-sm" data-del="${e.id}">${ic('trash-2')} Delete</button></div></div>`; }).join('')}</div>`;
       icons();
+      $$('[data-blk]').forEach(b => b.onclick = () => toggleBlock(Store.employee(b.dataset.blk), 'employee', draw));
+      $$('[data-del]').forEach(b => b.onclick = async () => {
+        const e = Store.employee(b.dataset.del);
+        if (db().bookings.some(x => x.employeeId === e.id && ['approved', 'assigned', 'ontheway', 'inprogress'].includes(x.status))) return UI.toast('This employee has active jobs. Reassign them first, or block the employee instead.', 'error');
+        if (!await UI.confirm(`Permanently delete <b>${esc(e.name)}</b>? Completed jobs and reviews stay in records. This cannot be undone.`, { title: 'Delete employee', ok: 'Delete', cls: 'btn-danger' })) return;
+        db().employees = db().employees.filter(x => x.id !== e.id); Store.save(); UI.toast('Employee deleted.'); draw();
+      });
       $('#add').onclick = () => form(); $$('[data-edit]').forEach(b => b.onclick = () => form(Store.employee(b.dataset.edit)));
       $$('[data-duty]').forEach(b => b.onclick = () => { const e = Store.employee(b.dataset.duty); e.duty = e.duty === 'on' ? 'off' : 'on'; Store.save(); draw(); UI.toast(`${e.name} is now ${e.duty === 'on' ? 'on' : 'off'} duty.`); });
     };
@@ -341,7 +364,7 @@
   };
 
   Pages.settings = (el) => {
-    el.innerHTML = `<div class="grid" style="max-width:720px"><div class="card panel"><h3>Demo credentials</h3><div class="detail-list"><div><span>Admin</span><b>admin@sparkbath.demo / admin123</b></div><div><span>Customer</span><b>priya@demo.in / demo123</b></div><div><span>Employee</span><b>ravi@sparkbath.demo / demo123</b></div></div><div class="note"><i data-lucide="alert-triangle"></i><div>Demo authentication only – credentials are stored in the browser and provide no security.</div></div></div>
+    el.innerHTML = `<div class="grid" style="max-width:720px"><div class="card panel"><h3>Accounts</h3><div class="detail-list"><div><span>Admin</span><b>Varun</b></div><div><span>Customers</span><b>Self-register on the login page</b></div><div><span>Employees</span><b>Added by admin in Employees</b></div></div><div class="note"><i data-lucide="alert-triangle"></i><div>Prototype authentication only – accounts are stored in the browser and provide no real security.</div></div></div>
       <div class="card panel"><h3>Data utilities</h3><p class="muted text-sm">All data lives in this browser's LocalStorage.</p><div class="row"><button class="btn btn-outline" id="ex">${ic('download')} Export JSON backup</button><label class="btn btn-outline" style="cursor:pointer">${ic('upload')} Import JSON<input type="file" id="im" accept="application/json" hidden></label><button class="btn btn-outline" id="cn">${ic('bell-off')} Clear notifications</button><button class="btn btn-danger" id="rs">${ic('rotate-ccw')} Reset demo data</button></div></div>
       <div class="card panel"><h3>Service slots</h3><div class="row">${Store.SLOTS.map(s => `<span class="pill">${s.period}: ${s.label}</span>`).join('')}</div></div></div>`;
     $('#ex').onclick = () => download('sparkbath-backup.json', JSON.stringify(db(), null, 1), 'application/json');

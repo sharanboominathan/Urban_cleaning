@@ -1,6 +1,8 @@
 /* booking.js - 5-step booking wizard (service > details > date/time > summary > confirmation) */
 (function () {
   const { $, $$, esc, ic, icons } = UI;
+  const cu = Store.currentUser();
+  if (!cu || cu.role !== 'customer') { location.replace('login.html?role=customer&mode=register&next=' + encodeURIComponent('booking.html' + location.search)); return; }
   UI.mountPublic('booking');
   const P = Pricing;
   const params = new URLSearchParams(location.search);
@@ -145,11 +147,7 @@
     setTimeout(() => {
       const db = Store.db, f = form, price = currentPrice(), soc = societyByName(f.society.value);
       const sess = Store.currentUser();
-      let cust = sess && sess.role === 'customer' ? sess : db.customers.find(c => c.phone === f.phone.value.trim());
-      if (!cust) {
-        cust = { id: Store.uid('cus'), name: f.elements.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), password: 'demo123', createdAt: Store.iso(new Date()) };
-        db.customers.push(cust);
-      }
+      const cust = sess;
       const b = {
         id: Store.newBookingId(), customerId: cust.id, customer: { name: f.elements.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim() },
         societyId: soc ? soc.id : null, society: f.society.value.trim(), address: f.address.value.trim(), block: f.block.value.trim(), floor: f.floor.value.trim(), door: f.door.value.trim(),
@@ -161,7 +159,6 @@
       Store.notify('admin', null, 'New booking request', `${b.id} · ${b.customer.name} · ${UI.svcName(b.service)} · ${UI.fmtShort(b.date)}`, b.id, 'calendar-plus');
       Store.notify('customer', cust.id, 'Booking requested', `${b.id} is pending admin approval. We'll notify you once it's confirmed.`, b.id, 'calendar-plus');
       Store.save();
-      if (!sess) Store.login('customer', cust.id);
       UI.setBtnLoading(btn, false);
       success(b);
     }, 1000);

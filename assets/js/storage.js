@@ -172,15 +172,23 @@
     logout() { localStorage.removeItem(SESSION_KEY); },
     currentUser() {
       const s = this.session(); if (!s) return null;
-      if (s.role === 'admin') return { id: 'admin', name: 'Admin Team', role: 'admin', email: 'admin@sparkbath.demo' };
+      if (s.role === 'admin') return { id: 'admin', name: 'Varun', role: 'admin', email: 'Varun' };
       const u = s.role === 'customer' ? this.customer(s.id) : this.employee(s.id);
-      return u ? Object.assign({ role: s.role }, u) : null;
+      return u && !u.blocked ? Object.assign({ role: s.role }, u) : null;
     },
     authenticate(role, email, password) {
       email = (email || '').trim().toLowerCase();
-      if (role === 'admin') return (email === 'admin@sparkbath.demo' && password === 'admin123') ? { id: 'admin' } : null;
+      if (role === 'admin') return (email === 'varun' && password === 'demo@123') ? { id: 'admin' } : null;
       const list = role === 'customer' ? db().customers : db().employees;
-      return list.find(u => (u.email || '').toLowerCase() === email && u.password === password) || null;
+      const u = list.find(u => ((u.email || '').toLowerCase() === email || u.phone === email) && u.password === password) || null;
+      return u && u.blocked ? { blocked: true } : u;
+    },
+    register({ name, phone, email, password }) {
+      const d = db();
+      if (d.customers.some(c => c.phone === phone)) return { error: 'This mobile number is already registered. Please sign in.' };
+      if (d.customers.some(c => (c.email || '').toLowerCase() === email.toLowerCase())) return { error: 'This email is already registered. Please sign in.' };
+      const user = { id: uid('cus'), name, phone, email, password, createdAt: iso(new Date()) };
+      d.customers.push(user); save(); return { user };
     },
 
     // bookings

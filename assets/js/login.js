@@ -1,52 +1,67 @@
-/* login.js - demo role selector + one-click access */
+/* login.js - login for all roles + customer registration */
 (function () {
-  const { $, $$, ic, icons } = UI;
+  const { $, $$, icons, ic } = UI;
   const params = new URLSearchParams(location.search);
-  let role = params.get('role') || 'customer';
   const next = params.get('next');
+  let role = ['customer', 'admin', 'employee'].includes(params.get('role')) ? params.get('role') : 'customer';
+  const login = $('#loginForm'), reg = $('#regForm');
 
-  const ROLES = {
-    customer: { name: 'Customer', icon: 'home', grad: 'g-teal', desc: 'Book cleanings, track your cleaner, confirm completion and leave reviews.', email: 'priya@demo.in', pw: 'demo123', user: () => Store.db.customers[0] },
-    admin: { name: 'Admin', icon: 'shield', grad: 'g-navy', desc: 'Approve bookings, assign employees, manage pricing, contracts and reviews.', email: 'admin@sparkbath.demo', pw: 'admin123', user: () => ({ id: 'admin' }) },
-    employee: { name: 'Employee', icon: 'hard-hat', grad: 'g-violet', desc: 'Mobile-friendly job list: accept jobs, upload before/after photos, complete.', email: 'ravi@sparkbath.demo', pw: 'demo123', user: () => Store.db.employees[0] }
-  };
+  function mode(showReg) {
+    const isCust = role === 'customer';
+    reg.classList.toggle('hidden', !(showReg && isCust));
+    login.classList.toggle('hidden', showReg && isCust);
+    $('#toReg').classList.toggle('hidden', !isCust);
+    $('#empHint').classList.toggle('hidden', role !== 'employee');
+    $('#idLabel').textContent = role === 'admin' ? 'Username' : role === 'employee' ? 'Email or mobile number' : 'Email or mobile number';
+    const creating = showReg && isCust;
+    $('#title').textContent = creating ? 'Create your account' : 'Welcome back';
+    $('#sub').textContent = creating ? 'Register to book bathroom cleaning for your apartment.' : `Sign in as ${role}.`;
+  }
+  $$('input[name=role]').forEach(r => { r.checked = r.value === role; r.onchange = () => { role = r.value; login.reset(); mode(false); }; });
+  $('#showReg').onclick = (e) => { e.preventDefault(); mode(true); };
+  $('#showLogin').onclick = (e) => { e.preventDefault(); mode(false); };
+  mode(params.get('mode') === 'register');
+
+  // show/hide password
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.pw-eye'); if (!b) return;
+    const inp = b.parentElement.querySelector('input'), show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); b.innerHTML = ic(show ? 'eye-off' : 'eye'); icons();
+  });
 
   function go(r, id) {
     Store.login(r, id);
-    UI.toast('Signed in as demo ' + ROLES[r].name);
-    setTimeout(() => location.href = next && next.indexOf('//') < 0 ? (r === 'admin' ? 'admin/' : r === 'employee' ? 'employee/' : '') + next.replace(/^.*\//, '') : Auth.homeFor(r), 350);
+    UI.toast('Signed in successfully');
+    const dest = next && next.indexOf('//') < 0 && !next.startsWith('/') ? (r === 'admin' ? 'admin/' : r === 'employee' ? 'employee/' : '') + next.replace(/^.*\//, '') : Auth.homeFor(r);
+    setTimeout(() => location.href = dest, 350);
   }
 
-  function render() {
-    $('#roles').innerHTML = Object.entries(ROLES).map(([k, r]) => `
-      <div class="role-card ${k === role ? 'sel' : ''}" data-role="${k}" tabindex="0" role="button">
-        <div class="ri ${r.grad}">${ic(r.icon)}</div><h3 style="margin:0">${r.name}</h3><p>${r.desc}</p>
-        <div class="cred">${r.email}<br>${r.pw}</div>
-        <button class="btn btn-primary btn-sm" data-one="${k}">${ic('zap')} One-click demo as ${r.name}</button>
-      </div>`).join('');
-    const r = ROLES[role];
-    $('#formTitle').textContent = 'Sign in as ' + r.name;
-    const f = $('#loginForm'); f.email.value = r.email; f.password.value = r.pw;
-    icons();
-    $$('.role-card').forEach(c => {
-      c.onclick = (e) => { if (e.target.closest('[data-one]')) return; role = c.dataset.role; render(); };
-      c.onkeydown = (e) => { if (e.key === 'Enter') { role = c.dataset.role; render(); } };
-    });
-    $$('[data-one]').forEach(b => b.onclick = (e) => { e.stopPropagation(); const k = b.dataset.one; go(k, ROLES[k].user().id); });
-  }
-  render();
-
-  $('#pwEye').onclick = () => {
-    const inp = $('#loginForm').password, show = inp.type === 'password';
-    inp.type = show ? 'text' : 'password';
-    const b = $('#pwEye'); b.setAttribute('aria-pressed', show); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-    b.innerHTML = ic(show ? 'eye-off' : 'eye'); icons();
-  };
-
-  $('#loginForm').addEventListener('submit', (e) => {
+  login.addEventListener('submit', (e) => {
     e.preventDefault();
-    const f = e.target; const u = Store.authenticate(role, f.email.value, f.password.value);
-    if (!u) { UI.toast('Invalid demo credentials. Use the pre-filled values.', 'error'); return; }
+    const f = login.elements;
+    if (!f.email.value.trim() || !f.password.value) return UI.toast('Enter your credentials.', 'error');
+    const u = Store.authenticate(role, f.email.value, f.password.value);
+    if (u && u.blocked) return UI.toast('Your account has been blocked by the admin. Please contact support.', 'error');
+    if (!u) return UI.toast('Invalid credentials. Please try again.', 'error');
     go(role, u.id);
+  });
+
+  reg.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const ok = UI.validate(reg, {
+      name: { required: true, pattern: /^[A-Za-z .'-]{2,}$/, msg: 'Enter your full name' },
+      phone: { required: true, pattern: /^[6-9]\d{9}$/, msg: 'Enter a valid 10-digit mobile number' },
+      email: { required: true, pattern: /^[^@\s]+@[^@\s]+\.[^@\s]+$/, msg: 'Enter a valid email' },
+      password: { required: true, pattern: /^.{6,}$/, msg: 'At least 6 characters' },
+      confirm: { required: true }
+    });
+    if (!ok) return;
+    const f = reg.elements;
+    if (f.password.value !== f.confirm.value) { const w = f.confirm.closest('.field'); w.classList.add('invalid'); w.querySelector('.err').textContent = 'Passwords do not match'; return; }
+    const res = Store.register({ name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), password: f.password.value });
+    if (res.error) return UI.toast(res.error, 'error');
+    UI.toast('Account created. Welcome to SparkBath!');
+    go('customer', res.user.id);
   });
 })();

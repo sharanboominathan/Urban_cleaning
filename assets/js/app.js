@@ -167,7 +167,7 @@
       <div>${logoHTML(ROOT + 'index.html')}<p style="margin-top:14px;max-width:320px">Professional bathroom cleaning for apartment communities. Verified experts, transparent pricing, photo-proof results.</p>
         <div class="socials"><a href="#" aria-label="Instagram">${ic('instagram')}</a><a href="#" aria-label="Facebook">${ic('facebook')}</a><a href="#" aria-label="Twitter">${ic('twitter')}</a><a href="#" aria-label="LinkedIn">${ic('linkedin')}</a><a href="#" aria-label="YouTube">${ic('youtube')}</a></div></div>
       <div><h4>Company</h4><a href="${ROOT}services.html">Services</a><a href="${ROOT}index.html#partner">Apartment partnerships</a><a href="${ROOT}index.html#reviews">Reviews</a><a href="${ROOT}index.html#faq">FAQ</a></div>
-      <div><h4>Demo access</h4><a href="${ROOT}login.html?role=customer">Customer</a><a href="${ROOT}login.html?role=admin">Admin</a><a href="${ROOT}login.html?role=employee">Employee</a></div>
+      <div><h4>Account</h4><a href="${ROOT}login.html?role=customer&mode=register">Customer sign up</a><a href="${ROOT}login.html?role=customer">Customer login</a><a href="${ROOT}login.html?role=employee">Employee login</a><a href="${ROOT}login.html?role=admin">Admin login</a></div>
       <div><h4>Contact</h4><div class="contact-line">${ic('phone')} +91 98400 00000</div><div class="contact-line">${ic('mail')} hello@sparkbath.demo</div><div class="contact-line">${ic('map-pin')} Chennai, Tamil Nadu</div><div class="contact-line">${ic('clock')} Mon–Sun, 8 AM – 8 PM</div></div>
     </div><div class="footer-bottom"><span>© ${new Date().getFullYear()} SparkBath (temporary brand name). Demo prototype – not a real service.</span><span>Prices shown are demo pricing.</span></div></div>`;
     document.body.appendChild(f);

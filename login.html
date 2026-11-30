@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demo Login – SparkBath</title>
+<title>Login – SparkBath</title>
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
@@ -12,21 +12,40 @@
 </head>
 <body data-root="">
 <main class="login-wrap">
-  <div class="login-box">
-    <div style="text-align:center">
-      <span class="eyebrow">Demo access</span>
-      <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Choose a role to explore SparkBath</h1>
-      <p class="muted">All three roles share the same browser LocalStorage, so you can test the whole booking-to-review workflow.</p>
-      <div class="note" style="max-width:640px;margin:0 auto;text-align:left"><i data-lucide="alert-triangle"></i><div><b>Demo authentication only.</b> Passwords are stored in plain text in your browser and provide no real security. Production needs a real backend.</div></div>
+  <div class="login-box" style="max-width:520px">
+    <div style="text-align:center;margin-bottom:22px">
+      <a class="logo" href="index.html" style="justify-content:center;margin-bottom:14px"><span class="logo-mark"><i data-lucide="sparkles"></i></span><span>Spark<b>Bath</b></span></a>
+      <h1 style="font-size:clamp(1.6rem,4vw,2.2rem);margin-bottom:6px" id="title">Welcome back</h1>
+      <p class="muted" id="sub">Sign in to continue.</p>
     </div>
-    <div class="role-grid" id="roles"></div>
-    <form class="card card-pad" id="loginForm" style="max-width:520px;margin:0 auto" novalidate>
-      <h3 id="formTitle">Sign in</h3>
-      <div class="field"><label>Email</label><input class="input" name="email" type="email" autocomplete="username"><span class="err"></span></div>
-      <div class="field"><label>Password</label><div class="pw-wrap"><input class="input" name="password" type="password" autocomplete="current-password" style="padding-right:48px"><button type="button" class="pw-eye" id="pwEye" aria-label="Show password" aria-pressed="false"><i data-lucide="eye"></i></button></div><span class="err"></span></div>
-      <button class="btn btn-primary btn-block" type="submit"><i data-lucide="log-in"></i> Sign in</button>
-      <p class="text-xs muted" style="margin:14px 0 0;text-align:center"><a href="index.html" style="color:var(--teal-700);font-weight:600">← Back to website</a></p>
-    </form>
+    <div class="card card-pad">
+      <div class="seg" id="roleSeg" style="margin-bottom:20px">
+        <label><input type="radio" name="role" value="customer" checked><span>Customer</span></label>
+        <label><input type="radio" name="role" value="employee"><span>Employee</span></label>
+        <label><input type="radio" name="role" value="admin"><span>Admin</span></label>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="field"><label id="idLabel">Email or mobile number</label><input class="input" name="email" autocomplete="username"><span class="err"></span></div>
+        <div class="field"><label>Password</label><div class="pw-wrap"><input class="input" name="password" type="password" autocomplete="current-password" style="padding-right:48px"><button type="button" class="pw-eye" aria-label="Show password"><i data-lucide="eye"></i></button></div><span class="err"></span></div>
+        <button class="btn btn-primary btn-block" type="submit"><i data-lucide="log-in"></i> Sign in</button>
+        <p class="text-sm muted" id="toReg" style="text-align:center;margin:16px 0 0">New customer? <a href="#" id="showReg" style="color:var(--teal-700);font-weight:600">Create an account</a></p>
+        <p class="text-xs muted hidden" id="empHint" style="text-align:center;margin:16px 0 0">Employee accounts are created by the admin.</p>
+      </form>
+
+      <form id="regForm" class="hidden" novalidate>
+        <div class="form-grid">
+          <div class="field full"><label>Full name <span class="req">*</span></label><input class="input" name="name" autocomplete="name"><span class="err"></span></div>
+          <div class="field"><label>Mobile number <span class="req">*</span></label><input class="input" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel-national"><span class="err"></span></div>
+          <div class="field"><label>Email <span class="req">*</span></label><input class="input" type="email" name="email" autocomplete="email"><span class="err"></span></div>
+          <div class="field"><label>Password <span class="req">*</span></label><div class="pw-wrap"><input class="input" name="password" type="password" autocomplete="new-password" style="padding-right:48px"><button type="button" class="pw-eye" aria-label="Show password"><i data-lucide="eye"></i></button></div><span class="err"></span></div>
+          <div class="field"><label>Confirm password <span class="req">*</span></label><div class="pw-wrap"><input class="input" name="confirm" type="password" autocomplete="new-password" style="padding-right:48px"><button type="button" class="pw-eye" aria-label="Show password"><i data-lucide="eye"></i></button></div><span class="err"></span></div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit"><i data-lucide="user-plus"></i> Create account</button>
+        <p class="text-sm muted" style="text-align:center;margin:16px 0 0">Already registered? <a href="#" id="showLogin" style="color:var(--teal-700);font-weight:600">Sign in</a></p>
+      </form>
+    </div>
+    <p class="text-xs muted" style="text-align:center;margin-top:16px">Prototype: accounts are stored in this browser only (no real security). <a href="index.html" style="color:var(--teal-700);font-weight:600">← Back to website</a></p>
   </div>
 </main>
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>

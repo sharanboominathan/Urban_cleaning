@@ -15,20 +15,19 @@ python -m http.server 8080
 Open <http://localhost:8080>. (Alternatives: `npx serve`, VS Code Live Server.)
 Icons and fonts load from CDNs (unpkg, Google Fonts), so an internet connection is needed on first load.
 
-## Demo access (demo authentication only – no real security)
+## Accounts (prototype authentication – no real security)
 
-| Role | Email | Password | Entry |
-|---|---|---|---|
-| Customer | priya@demo.in | demo123 | `login.html` → one-click |
-| Admin | admin@sparkbath.demo | admin123 | `admin/dashboard.html` |
-| Employee | ravi@sparkbath.demo | demo123 | `employee/dashboard.html` (also meena@, imran@, lakshmi@) |
+| Role | How to get in |
+|---|---|
+| Admin | Single account: username `Varun`, password `demo@123` (edit in `assets/js/storage.js` → `authenticate`) |
+| Customer | Self-register on `login.html` (name, mobile, email, password), then sign in with email or mobile. Booking requires login. |
+| Employee | Created by admin in Admin → Employees (email + password). No self-registration. |
 
-Booking as a new phone number auto-creates a demo customer (password `demo123`) and signs you in.
-Admin → Settings → *Reset demo data* restores the seed data.
+Sample employees from the seed data (e.g. `ravi@sparkbath.demo` / `demo123`) can be edited or reused. Admin → Settings → *Reset demo data* restores the seed data.
 
 ## Test the full workflow
 
-1. `booking.html` – book (try promo `SPARK10`, society *Green Meadows Residency* for the 12% contract discount). Status: **Pending Admin Approval**.
+1. Register at `login.html`, then `booking.html` – book (try promo `SPARK10`, society *Green Meadows Residency* for the 12% contract discount). Status: **Pending Admin Approval**.
 2. Admin → Bookings → **Approve** → assign an employee (overlapping slots and off-duty staff are blocked).
 3. Employee (Meena/Ravi, whoever was assigned) → job → Accept → On the way → Arrived → Start → upload before photos → Cleaning finished → after photos → notes → **Mark completed**.
 4. Customer dashboard → live status, photos → **Confirm completion** → rate (overall, quality, behaviour, punctuality).
