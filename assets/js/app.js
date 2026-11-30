@@ -156,7 +156,7 @@
     const hdr = document.createElement('header'); hdr.className = 'site-header';
     hdr.innerHTML = `<div class="demo-banner" style="font-size:.74rem;padding:5px 10px">Prototype · demo pricing</div><div class="container inner">${logoHTML(ROOT + 'index.html')}
       <nav class="nav" id="nav" aria-label="Main">${link(ROOT + 'index.html', 'Home', 'home')}${link(ROOT + 'services.html', 'Services', 'services')}${link(ROOT + 'index.html#partner', 'For Apartments', 'partner')}${link(ROOT + 'index.html#reviews', 'Reviews', 'reviews')}${link(ROOT + 'index.html#faq', 'FAQ', 'faq')}</nav>
-      <div class="nav-cta">${u ? `<a class="btn btn-ghost btn-sm hide-m" href="${homeFor(u.role)}">${ic('layout-dashboard')} ${u.role === 'customer' ? 'My Bookings' : 'Dashboard'}</a>` : `<a class="btn btn-ghost btn-sm hide-m" href="${ROOT}login.html">${ic('log-in')} Login</a>`}
+      <div class="nav-cta">${u ? `<a class="btn btn-ghost btn-sm hide-m" href="${homeFor(u.role)}">${ic('layout-dashboard')} ${u.role === 'customer' ? 'My Dashboard' : 'Dashboard'}</a>` : `<a class="btn btn-ghost btn-sm hide-m" href="${ROOT}login.html">${ic('log-in')} Login</a>`}
       <a class="btn btn-primary btn-sm" href="${ROOT}booking.html">Book Now</a><button class="icon-btn menu-toggle" aria-label="Menu" id="mt">${ic('menu')}</button></div></div>`;
     document.body.prepend(hdr);
     $('#mt').onclick = () => $('#nav').classList.toggle('open');
